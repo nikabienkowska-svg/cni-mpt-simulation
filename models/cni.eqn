@@ -1,0 +1,17 @@
+CNI Model (Gawronski et al., 2017) - 4 dilemma variants x 2 responses (Action / Inaction)
+pro_bg  pro_bg_act    C
+pro_bg  pro_bg_act    (1-C)*(1-N)*(1-I)
+pro_bg  pro_bg_inact  (1-C)*N
+pro_bg  pro_bg_inact  (1-C)*(1-N)*I
+pro_bs  pro_bs_act    (1-C)*(1-N)*(1-I)
+pro_bs  pro_bs_inact  C
+pro_bs  pro_bs_inact  (1-C)*N
+pro_bs  pro_bs_inact  (1-C)*(1-N)*I
+pre_bg  pre_bg_act    C
+pre_bg  pre_bg_act    (1-C)*N
+pre_bg  pre_bg_act    (1-C)*(1-N)*(1-I)
+pre_bg  pre_bg_inact  (1-C)*(1-N)*I
+pre_bs  pre_bs_act    (1-C)*N
+pre_bs  pre_bs_act    (1-C)*(1-N)*(1-I)
+pre_bs  pre_bs_inact  C
+pre_bs  pre_bs_inact  (1-C)*(1-N)*I
