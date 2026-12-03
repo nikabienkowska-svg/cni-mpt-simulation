@@ -88,22 +88,27 @@ jobs:
             r-cran-readr \
             r-cran-scales \
             r-cran-rcpparmadillo \
+            r-cran-rcppeigen \
+            r-cran-numderiv \
             r-cran-hypergeo \
             r-cran-logspline \
+            r-cran-mass \
             libcurl4-openssl-dev \
             libssl-dev \
             libxml2-dev
 
-      - name: Install MPTinR, runjags, and TreeBUGS (P3M Ubuntu noble binaries)
+      - name: Install runjags (JAGS 4.x), MPTinR, and TreeBUGS
         run: |
           sudo Rscript -e '
-            options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/latest"))
-            pkgs <- c("MPTinR", "runjags", "TreeBUGS")
-            missing <- pkgs[!(pkgs %in% rownames(installed.packages()))]
-            if (length(missing) > 0) install.packages(missing)
+            options(repos = c(CRAN = "https://cloud.r-project.org"))
+            install.packages("https://cran.r-project.org/src/contrib/Archive/runjags/runjags_2.2.2-5.tar.gz",
+                             repos = NULL, type = "source")
+            install.packages(c("Brobdingnag", "MPTinR"), Ncpus = 4)
+            install.packages("TreeBUGS", dependencies = FALSE, Ncpus = 4)
             library(MPTinR); library(TreeBUGS); library(rjags); library(runjags)
             cat("Verified MPTinR", as.character(packageVersion("MPTinR")),
-                "and TreeBUGS", as.character(packageVersion("TreeBUGS")), "\n")
+                "| runjags", as.character(packageVersion("runjags")),
+                "| TreeBUGS", as.character(packageVersion("TreeBUGS")), "\n")
           '
 
       - name: Run simulation shard ${{ matrix.shard }}/${{ needs.plan.outputs.total_shards }}
@@ -143,6 +148,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             jags \
             r-base \
+            r-base-dev \
             r-cran-rjags \
             r-cran-coda \
             r-cran-dplyr \
@@ -153,13 +159,17 @@ jobs:
             r-cran-readr \
             r-cran-scales \
             r-cran-rcpparmadillo \
+            r-cran-rcppeigen \
+            r-cran-numderiv \
             r-cran-hypergeo \
-            r-cran-logspline
+            r-cran-logspline \
+            r-cran-mass
           sudo Rscript -e '
-            options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/latest"))
-            pkgs <- c("MPTinR", "runjags", "TreeBUGS")
-            missing <- pkgs[!(pkgs %in% rownames(installed.packages()))]
-            if (length(missing) > 0) install.packages(missing)
+            options(repos = c(CRAN = "https://cloud.r-project.org"))
+            install.packages("https://cran.r-project.org/src/contrib/Archive/runjags/runjags_2.2.2-5.tar.gz",
+                             repos = NULL, type = "source")
+            install.packages(c("Brobdingnag", "MPTinR"), Ncpus = 4)
+            install.packages("TreeBUGS", dependencies = FALSE, Ncpus = 4)
           '
 
       - name: Aggregate metrics and generate plots
