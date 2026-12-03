@@ -32,7 +32,7 @@ permissions:
 
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       shards: ${{ steps.set-matrix.outputs.shards }}
       total_shards: ${{ steps.set-matrix.outputs.total_shards }}
@@ -61,7 +61,7 @@ jobs:
 
   simulate:
     needs: plan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 330
     strategy:
       fail-fast: false
@@ -90,19 +90,18 @@ jobs:
             r-cran-rcpparmadillo \
             r-cran-hypergeo \
             r-cran-logspline \
-            r-cran-runjags \
             libcurl4-openssl-dev \
             libssl-dev \
             libxml2-dev
 
-      - name: Install MPTinR and TreeBUGS (P3M Ubuntu binaries)
+      - name: Install MPTinR, runjags, and TreeBUGS (P3M Ubuntu noble binaries)
         run: |
           Rscript -e '
             options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/latest"))
-            pkgs <- c("MPTinR", "TreeBUGS", "runjags")
+            pkgs <- c("MPTinR", "runjags", "TreeBUGS")
             missing <- pkgs[!(pkgs %in% rownames(installed.packages()))]
             if (length(missing) > 0) install.packages(missing)
-            library(MPTinR); library(TreeBUGS); library(rjags)
+            library(MPTinR); library(TreeBUGS); library(rjags); library(runjags)
             cat("Verified MPTinR", as.character(packageVersion("MPTinR")),
                 "and TreeBUGS", as.character(packageVersion("TreeBUGS")), "\n")
           '
@@ -126,7 +125,7 @@ jobs:
 
   aggregate:
     needs: [plan, simulate]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -153,13 +152,12 @@ jobs:
             r-cran-ggplot2 \
             r-cran-readr \
             r-cran-scales \
-            r-cran-runjags \
             r-cran-rcpparmadillo \
             r-cran-hypergeo \
             r-cran-logspline
           Rscript -e '
             options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/latest"))
-            pkgs <- c("MPTinR", "TreeBUGS", "runjags")
+            pkgs <- c("MPTinR", "runjags", "TreeBUGS")
             missing <- pkgs[!(pkgs %in% rownames(installed.packages()))]
             if (length(missing) > 0) install.packages(missing)
           '
