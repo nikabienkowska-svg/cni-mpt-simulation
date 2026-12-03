@@ -17,9 +17,17 @@ plot_rmse_heatmap <- function(summary_df, sigma_val = NULL, title_suffix = "") {
       method = factor(method, levels = c("MPTinR", "TreeBUGS"))
     )
 
+  mid_rmse <- mean(range(df$rmse, na.rm = TRUE))
+
   ggplot(df, aes(x = factor(K_dilemmas), y = factor(N_persons), fill = rmse)) +
     geom_tile(color = "white", linewidth = 0.6) +
-    geom_text(aes(label = sprintf("%.3f", rmse)), color = "white", fontface = "bold", size = 3.5) +
+    geom_text(
+      aes(label = sprintf("%.3f", rmse), color = rmse > mid_rmse),
+      fontface = "bold",
+      size = 3.5,
+      show.legend = FALSE
+    ) +
+    scale_color_manual(values = c("FALSE" = "#1a1a1a", "TRUE" = "white")) +
     scale_fill_viridis_c(option = "magma", direction = -1, name = "RMSE") +
     facet_grid(method ~ parameter) +
     labs(
@@ -80,7 +88,7 @@ plot_coverage_comparison <- function(summary_df) {
     geom_col(position = position_dodge(width = 0.75), width = 0.65, alpha = 0.9) +
     geom_hline(yintercept = 0.95, linetype = "dashed", color = "black", linewidth = 0.6) +
     facet_grid(sigma_lab + N_lab ~ parameter) +
-    scale_y_continuous(limits = c(0, 1.05), breaks = c(0, 0.25, 0.50, 0.75, 0.95, 1.0)) +
+    scale_y_continuous(limits = c(0, 1.05), breaks = c(0, 0.25, 0.50, 0.75, 1.0)) +
     scale_fill_manual(values = c("MPTinR" = "#1f78b4", "TreeBUGS" = "#e31a1c"), name = "Metoda") +
     labs(
       title = "Wskaźnik pokrycia (Coverage) 95% przedziałów — MPTinR vs. TreeBUGS",
