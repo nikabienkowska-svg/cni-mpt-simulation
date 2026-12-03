@@ -96,7 +96,7 @@ jobs:
 
       - name: Install MPTinR, runjags, and TreeBUGS (P3M Ubuntu noble binaries)
         run: |
-          Rscript -e '
+          sudo Rscript -e '
             options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/latest"))
             pkgs <- c("MPTinR", "runjags", "TreeBUGS")
             missing <- pkgs[!(pkgs %in% rownames(installed.packages()))]
@@ -155,7 +155,7 @@ jobs:
             r-cran-rcpparmadillo \
             r-cran-hypergeo \
             r-cran-logspline
-          Rscript -e '
+          sudo Rscript -e '
             options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/latest"))
             pkgs <- c("MPTinR", "runjags", "TreeBUGS")
             missing <- pkgs[!(pkgs %in% rownames(installed.packages()))]
