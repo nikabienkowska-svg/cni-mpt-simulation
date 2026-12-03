@@ -1,0 +1,202 @@
+name: Run CNI Monte Carlo Simulation (Cloud)
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Tryb uruchomienia: test (szybki test ~3 min) lub full (pełne 60 warunków w 12 równoległych maszynach)"
+        required: true
+        default: "full"
+        type: choice
+        options:
+          - test
+          - full
+      reps_treebugs:
+        description: "Liczba replikacji dla TreeBUGS na warunek (dla trybu full zalecane: 100)"
+        required: true
+        default: "100"
+        type: string
+      reps_mptinr:
+        description: "Liczba replikacji dla MPTinR na warunek (dla trybu full zalecane: 500)"
+        required: true
+        default: "500"
+        type: string
+      commit_results:
+        description: "Automatycznie zapisz podsumowanie i wykresy do repozytorium (gałąź main)"
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      shards: ${{ steps.set-matrix.outputs.shards }}
+      total_shards: ${{ steps.set-matrix.outputs.total_shards }}
+      max_conditions: ${{ steps.set-matrix.outputs.max_conditions }}
+      reps_tb: ${{ steps.set-matrix.outputs.reps_tb }}
+      reps_mpt: ${{ steps.set-matrix.outputs.reps_mpt }}
+      prefix: ${{ steps.set-matrix.outputs.prefix }}
+    steps:
+      - id: set-matrix
+        run: |
+          if [ "${{ inputs.mode }}" = "test" ]; then
+            echo "shards=[1,2]" >> "$GITHUB_OUTPUT"
+            echo "total_shards=2" >> "$GITHUB_OUTPUT"
+            echo "max_conditions=2" >> "$GITHUB_OUTPUT"
+            echo "reps_tb=3" >> "$GITHUB_OUTPUT"
+            echo "reps_mpt=10" >> "$GITHUB_OUTPUT"
+            echo "prefix=cloud_test" >> "$GITHUB_OUTPUT"
+          else
+            echo "shards=[1,2,3,4,5,6,7,8,9,10,11,12]" >> "$GITHUB_OUTPUT"
+            echo "total_shards=12" >> "$GITHUB_OUTPUT"
+            echo "max_conditions=0" >> "$GITHUB_OUTPUT"
+            echo "reps_tb=${{ inputs.reps_treebugs }}" >> "$GITHUB_OUTPUT"
+            echo "reps_mpt=${{ inputs.reps_mptinr }}" >> "$GITHUB_OUTPUT"
+            echo "prefix=full" >> "$GITHUB_OUTPUT"
+          fi
+
+  simulate:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.plan.outputs.shards) }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install R, JAGS, and precompiled Ubuntu R packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            jags \
+            r-base \
+            r-base-dev \
+            r-cran-rjags \
+            r-cran-coda \
+            r-cran-dplyr \
+            r-cran-tidyr \
+            r-cran-purrr \
+            r-cran-tibble \
+            r-cran-ggplot2 \
+            r-cran-readr \
+            r-cran-scales \
+            r-cran-rcpparmadillo \
+            r-cran-hypergeo \
+            r-cran-logspline \
+            r-cran-runjags \
+            libcurl4-openssl-dev \
+            libssl-dev \
+            libxml2-dev
+
+      - name: Install MPTinR and TreeBUGS (P3M Ubuntu binaries)
+        run: |
+          Rscript -e '
+            options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/latest"))
+            pkgs <- c("MPTinR", "TreeBUGS", "runjags")
+            missing <- pkgs[!(pkgs %in% rownames(installed.packages()))]
+            if (length(missing) > 0) install.packages(missing)
+            library(MPTinR); library(TreeBUGS); library(rjags)
+            cat("Verified MPTinR", as.character(packageVersion("MPTinR")),
+                "and TreeBUGS", as.character(packageVersion("TreeBUGS")), "\n")
+          '
+
+      - name: Run simulation shard ${{ matrix.shard }}/${{ needs.plan.outputs.total_shards }}
+        run: |
+          Rscript scripts/run_shard.R \
+            --shard=${{ matrix.shard }} \
+            --total-shards=${{ needs.plan.outputs.total_shards }} \
+            --reps-tb=${{ needs.plan.outputs.reps_tb }} \
+            --reps-mpt=${{ needs.plan.outputs.reps_mpt }} \
+            --max-conditions=${{ needs.plan.outputs.max_conditions }} \
+            --out-dir=shard_output
+
+      - name: Upload shard checkpoints
+        uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: shard_output/*.rds
+          retention-days: 30
+
+  aggregate:
+    needs: [plan, simulate]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all shard checkpoints
+        uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: all_checkpoints
+          merge-multiple: true
+
+      - name: Install R and tidyverse/ggplot2 packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            jags \
+            r-base \
+            r-cran-rjags \
+            r-cran-coda \
+            r-cran-dplyr \
+            r-cran-tidyr \
+            r-cran-purrr \
+            r-cran-tibble \
+            r-cran-ggplot2 \
+            r-cran-readr \
+            r-cran-scales \
+            r-cran-runjags \
+            r-cran-rcpparmadillo \
+            r-cran-hypergeo \
+            r-cran-logspline
+          Rscript -e '
+            options(repos = c(CRAN = "https://packagemanager.posit.co/cran/__linux__/noble/latest"))
+            pkgs <- c("MPTinR", "TreeBUGS", "runjags")
+            missing <- pkgs[!(pkgs %in% rownames(installed.packages()))]
+            if (length(missing) > 0) install.packages(missing)
+          '
+
+      - name: Aggregate metrics and generate plots
+        run: |
+          if [ "${{ inputs.mode }}" = "test" ]; then
+            OUT_DIR="results/cloud_test"
+            FIG_DIR="results/cloud_test/figures"
+          else
+            OUT_DIR="results/full"
+            FIG_DIR="figures"
+          fi
+          Rscript scripts/aggregate_full_results.R \
+            --in-dir=all_checkpoints \
+            --out-dir="$OUT_DIR" \
+            --fig-dir="$FIG_DIR" \
+            --prefix="${{ needs.plan.outputs.prefix }}"
+
+      - name: Upload complete results archive (ZIP)
+        uses: actions/upload-artifact@v4
+        with:
+          name: cni-simulation-${{ inputs.mode }}-results
+          path: |
+            results/${{ inputs.mode == 'test' && 'cloud_test' || 'full' }}/*
+            figures/${{ needs.plan.outputs.prefix }}_*.png
+            all_checkpoints/*.rds
+          retention-days: 90
+
+      - name: Commit full simulation results to repository
+        if: ${{ inputs.mode == 'full' && inputs.commit_results }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git pull --rebase origin main
+          git add results/full/ figures/full_*.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Add full Monte Carlo simulation results from GitHub Actions (${{ needs.plan.outputs.reps_tb }} TB / ${{ needs.plan.outputs.reps_mpt }} MPTinR reps)"
+            git push origin main
+          fi
