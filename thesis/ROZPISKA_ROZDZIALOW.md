@@ -1,13 +1,17 @@
 # Kompletna rozpiska podpunktowa pracy licencjackiej (Rozdziały 1–6)
 
-> **Tytuł pracy:** *Symulacyjne badanie wpływu liczby prób na osobę oraz wielkości próby na precyzję estymacji parametrów modelu Consequences, Norms, and Generalized Inaction*  
+> **Tytuł pracy:** *Symulacyjne badanie wpływu liczby bodźców oraz wielkości badanej próby na precyzję estymacji parametrów modelu Consequences, Norms, and Generalized Inaction*  
 > **Docelowa objętość orientacyjna:** ok. 38–46 stron (Times New Roman 12 pt, interlinia 1,5, standard APA 7)  
 > **Repozytorium Open Science:** https://github.com/nikabienkowska-svg/cni-mpt-simulation
+
+> **Uwagi redakcyjne promotora (do pilnowania w całym tekście):**
+> - Zamiast *„liczba prób na osobę”* używamy konsekwentnie **„liczba bodźców ($K$)”** (tj. liczba dylematów moralnych prezentowanych osobie badanej), a zamiast *„wielkość próby”* — **„wielkość badanej próby ($N$)”**.
+> - Unikamy sformułowań potocznych (*„twarde dane”*, *„załamanie”*, *„złoty standard”*) oraz bezwzględnych (*„faktycznie odzyskuje prawdziwe wartości”*, *„eliminuje błąd”*) — w pomiarze i estymacji zawsze występuje błąd, więc piszemy o **„estymacji obarczonej najmniejszym błędem”**, **„oszacowaniach najbliższych wartościom populacyjnym”** oraz **„ograniczeniu obciążenia do wartości bliskich zeru”**.
 
 ---
 
 ## STRESZCZENIE (PL / EN) *(ok. 1 strona; piszemy na samym końcu)*
-- **Cel badania:** Wyznaczenie minimalnych kombinacji wielkości próby ($N$) i liczby dylematów na osobę ($K$) dla nieobciążonej i precyzyjnej estymacji parametrów $C, N, I$ modelu CNI oraz porównanie podejścia zagregowanego (`MPTinR`) i hierarchicznego bayesowskiego (`TreeBUGS`).
+- **Cel badania:** Określenie minimalnej liczby bodźców ($K$) oraz wielkości badanej próby ($N$), przy których estymacja parametrów $C, N, I$ modelu CNI jest obarczona akceptowalnie niskim błędem, a także porównanie podejścia zagregowanego (`MPTinR`) i hierarchicznego bayesowskiego (`TreeBUGS`).
 - **Metoda:** Symulacja Monte Carlo w języku R (ramy ADEMP; Morris i in., 2019), 60 warunków w profilu bazowym ($N \in \{30, 60, 100, 150\} \times K \in \{16, 24, 36, 48, 64\} \times \sigma \in \{0{,}00; 0{,}25; 0{,}50\}$) + uzupełniający profil wysokich wartości $C, N$; 500 replikacji `MPTinR` i 100 sparowanych replikacji `TreeBUGS`.
 - **Główne wyniki:** Przy heterogeniczności ($\sigma = 0{,}50$) `MPTinR` nie spełnia kryteriów jakości w żadnej komórce (0/20, spadek *coverage* dla $C$ średnio do 0,675), podczas gdy `TreeBUGS` utrzymuje nominalne pokrycie (~0,95) i osiąga wysoką precyzję od $(N = 100, K = 48)$ lub $(N = 150, K = 36)$; próg malejących korzyści wypada w okolicach $K = 48$; 77% przypadków wolniejszej zbieżności MCMC ($\hat{R} \ge 1{,}05$) dotyczy parametru $I$.
 - **Słowa kluczowe (5–7):** model CNI, modele drzew przetwarzania wielomianowego (MPT), symulacja Monte Carlo, odzyskiwanie parametrów, `MPTinR`, `TreeBUGS`, dylematy moralne.
@@ -32,12 +36,12 @@
   - Doniesienia o trudności odzyskiwania głębszych parametrów w pokrewnych modelach (PDP, model Quad) oraz debata wokół sekwencyjnej struktury CNI i alternatywnego algorytmu CAN (Baron i Goodwin, 2020; Gawronski i in., 2020; Liu i Liao, 2021).
 
 ### 1.3. Cel pracy i pytania badawcze
-- **Cel główny:** Wyznaczenie minimalnej liczby prób na osobę ($K$) oraz wielkości próby ($N$) zapewniających nieobciążoną i precyzyjną estymację parametrów $C$, $N$ i $I$ w modelu CNI oraz sformułowanie praktycznych rekomendacji projektowych.
+- **Cel główny:** Określenie minimalnej liczby bodźców ($K$) oraz wielkości badanej próby ($N$), przy których estymacja parametrów $C$, $N$ i $I$ w modelu CNI jest obarczona akceptowalnie niskim błędem (prowadząc do oszacowań najbliższych wartościom populacyjnym przy zachowaniu nominalnego pokrycia przedziałowego), a następnie sformułowanie praktycznych rekomendacji projektowych.
 - **Cztery pytania badawcze (P1–P4):**
-  1. Wpływ $N$ i $K$ na `bias`, `RMSE`, szerokość 95% przedziałów i `coverage` dla $C, N, I$.
-  2. Specyfika parametru $I$ względem $C$ i $N$ (czy i w jakich warunkach — w tym przy wysokim $C, N$ — wymaga większego $K$).
+  1. Jak liczba bodźców ($K$) oraz wielkość badanej próby ($N$) wpływają na `bias`, `RMSE`, szerokość 95% przedziałów i `coverage` dla $C, N, I$?
+  2. Specyfika parametru $I$ względem $C$ i $N$ (czy i w jakich warunkach — w tym przy wysokim $C, N$ — wymaga większej liczby bodźców $K$, aby uzyskać oszacowania o porównywalnie niskim błędzie).
   3. Porównanie `TreeBUGS` vs. `MPTinR` w zależności od $(N, K)$ oraz heterogeniczności indywidualnej ($\sigma$).
-  4. Próg opłacalności i efekt malejących korzyści przy wydłużaniu baterii dylematów ($K = 16 \to 24 \to 36 \to 48 \to 64$).
+  4. Próg opłacalności i efekt malejących korzyści przy zwiększaniu liczby bodźców ($K = 16 \to 24 \to 36 \to 48 \to 64$).
 
 ### 1.4. Struktura pracy
 - Krótkie, 1-akapitowe omówienie zawartości Rozdziałów 2–6.
@@ -142,8 +146,8 @@
 - **Warunek jednorodny ($\sigma = 0{,}00$):** obie metody są nieobciążone ($|\text{Bias}| \le 0{,}004$), porównywalne pod względem RMSE i poprawnie skalibrowane (`Coverage` 0,948–0,964); `MPTinR` ma minimalnie węższe przedziały (brak kosztu szacowania wariancji międzyosobniczej).
 - **Umiarkowana heterogeniczność ($\sigma = 0{,}25$):** pierwsze pęknięcie w `MPTinR` — `Coverage` spada poniżej nominału (do 0,894 dla $C$, 0,916 dla $I$, 0,924 dla $N$), podczas gdy `TreeBUGS` utrzymuje 0,946–0,958.
 - **Silna heterogeniczność ($\sigma = 0{,}50$) — kluczowa przewaga `TreeBUGS`:**
-  - `MPTinR` wykazuje systematyczne obciążenie agregacji ($|\text{Bias}_C| = 0{,}021$, $|\text{Bias}_N| = 0{,}011$) i drastyczne załamanie pokrycia (śr. `Coverage` dla $C = 0{,}675$, a przy dużym $N = 150, K = 64$ spada poniżej 0,45 — paradoksalnie im większa próba, tym gorzej, bo przedział się zwęża wokół obciążonego estymatora!). **0/20 komórek** spełnia kryterium akceptowalności w `MPTinR`.
-  - `TreeBUGS` eliminuje obciążenie ($|\text{Bias}| \le 0{,}004$), osiąga niższe RMSE dla $C$ (0,032 vs. 0,035) i utrzymuje nominalny `Coverage` (~0,95) w całej siatce.
+  - `MPTinR` wykazuje systematyczne obciążenie agregacji ($|\text{Bias}_C| = 0{,}021$, $|\text{Bias}_N| = 0{,}011$) oraz wyraźny spadek wskaźnika pokrycia (śr. `Coverage` dla $C = 0{,}675$, a przy dużym $N = 150, K = 64$ spada poniżej 0,45 — ponieważ przedział zwęża się wokół obciążonego estymatora). **0/20 komórek** spełnia przyjęte kryterium akceptowalności w `MPTinR`.
+  - `TreeBUGS` istotnie ogranicza obciążenie do wartości bliskich zeru ($|\text{Bias}| \le 0{,}004$), osiąga niższe RMSE dla $C$ (0,032 vs. 0,035) i utrzymuje nominalny `Coverage` (~0,95) w całej siatce.
 - **Rycina 6:** Porównanie szerokości 95% przedziałów (`figures/full_ci_width_comparison.png` — po uporządkowaniu osi $N$ rosnąco).
 - **Rycina 7:** Porównanie wskaźnika pokrycia `Coverage` (`figures/full_coverage_comparison.png` — po uporządkowaniu osi $N$ rosnąco).
 
@@ -171,8 +175,8 @@
   - **Umiarkowana heterogeniczność ($\sigma = 0{,}25$):** preferowany `TreeBUGS`; wysoka precyzja od $(N = 60, K = 48)$ lub $(N = 100, K = 24)$.
   - **Silna heterogeniczność ($\sigma = 0{,}50$, realistyczna w badaniach psychologicznych):** **wyłącznie `TreeBUGS`** (`MPTinR` nie spełnia kryteriów w żadnym wariancie);
     - $N = 30$ jest **niewystarczające** nawet przy $K = 64$,
-    - akceptowalna precyzja: od **$(N = 100, K = 24)$** lub **$(N = 60, K = 64)$**,
-    - wysoka precyzja (złoty standard): **$(N = 100, K = 48)$** lub **$(N = 150, K = 36)$**.
+    - akceptowalny poziom błędu: od **$(N = 100, K = 24)$** lub **$(N = 60, K = 64)$**,
+    - wysoka precyzja (najkorzystniejszy kompromis między błędem estymacji a obciążeniem badanych): **$(N = 100, K = 48)$** lub **$(N = 150, K = 36)$**.
 - Praktyczna reguła „kompromisu $N$ vs. $K$”: gdy badanie musi być krótkie ($K = 24$, mniejsze zmęczenie), należy zwiększyć liczbę badanych do $N \ge 100\text{–}150$; przy mniejszej próbie ($N = 60$) konieczna jest dłuższa bateria ($K = 48\text{–}64$).
 
 ### 5.3. Ograniczenia badania i kierunki dalszych badań

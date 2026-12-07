@@ -76,7 +76,7 @@ doc <- body_add_fpar(
   doc,
   fpar(
     ftext(
-      "Symulacyjne badanie wpływu liczby prób na osobę oraz wielkości próby na precyzję estymacji parametrów modelu Consequences, Norms, and Generalized Inaction",
+      "Symulacyjne badanie wpływu liczby bodźców oraz wielkości badanej próby na precyzję estymacji parametrów modelu Consequences, Norms, and Generalized Inaction",
       prop = fp_title_main
     ),
     fp_p = par_center
@@ -163,15 +163,15 @@ doc <- body_add_fpar(
   doc,
   fpar(
     ftext("Cel główny: ", prop = fp_body_bold),
-    ftext("Wyznaczenie minimalnej liczby prób na osobę (K) oraz wielkości próby (N), które zapewniają nieobciążoną i precyzyjną estymację parametrów C, N i I w modelu CNI, a następnie sformułowanie praktycznych rekomendacji projektowych dla badaczy.", prop = fp_body),
+    ftext("Określenie minimalnej liczby bodźców (K) oraz wielkości badanej próby (N), przy których estymacja parametrów C, N i I w modelu CNI jest obarczona akceptowalnie niskim błędem (tj. prowadzi do oszacowań najbliższych wartościom populacyjnym przy zachowaniu nominalnego pokrycia przedziałowego), a następnie sformułowanie praktycznych rekomendacji projektowych dla badaczy.", prop = fp_body),
     fp_p = par_body
   )
 )
 doc <- add_p(doc, "W pracy postawiono następujące pytania badawcze:")
-doc <- add_p(doc, "1. Jak liczba prób na osobę (K) oraz wielkość próby (N) wpływają na obciążenie (bias), pierwiastek błędu średniokwadratowego (RMSE), szerokość 95% przedziałów ufności/wiarygodności oraz wskaźnik pokrycia (coverage) dla parametrów C, N i I?")
-doc <- add_p(doc, "2. Czy i w jakim stopniu parametr I (ze względu na swoje położenie w drzewie, gdzie aktywuje się dopiero przy braku zadziałania mechanizmów C i N) wymaga istotnie większej liczby prób na osobę niż parametry C i N, aby osiągnąć porównywalną precyzję?")
-doc <- add_p(doc, "3. Przy jakich kombinacjach (N, K) oraz jakim poziomie zróżnicowania indywidualnego hierarchiczny model bayesowski (TreeBUGS) przewyższa jakością estymacji klasyczne podejście zagregowane (MPTinR)?")
-doc <- add_p(doc, "4. Czy i od jakiego progu K (np. powyżej 48 dylematów) występuje efekt malejących korzyści, przy którym dalsze wydłużanie badania nie poprawia istotnie jakości oszacowań?")
+doc <- add_p(doc, "1. Jak liczba bodźców (K) oraz wielkość badanej próby (N) wpływają na obciążenie (bias), pierwiastek błędu średniokwadratowego (RMSE), szerokość 95% przedziałów ufności/wiarygodności oraz wskaźnik pokrycia (coverage) dla parametrów C, N i I?")
+doc <- add_p(doc, "2. Czy i w jakim stopniu parametr I (ze względu na swoje położenie w strukturze drzewa, gdzie aktywuje się dopiero przy braku zadziałania mechanizmów C i N) wymaga istotnie większej liczby bodźców (K) niż parametry C i N, aby uzyskać oszacowania obarczone porównywalnie niskim błędem?")
+doc <- add_p(doc, "3. Przy jakich kombinacjach wielkości badanej próby i liczby bodźców (N, K) oraz jakim poziomie zróżnicowania indywidualnego hierarchiczny model bayesowski (TreeBUGS) zapewnia estymację obarczoną mniejszym błędem i lepiej skalibrowanym pokryciem niż klasyczne podejście zagregowane (MPTinR)?")
+doc <- add_p(doc, "4. Czy i od jakiego progu liczby bodźców (K, np. powyżej 48 dylematów) występuje efekt malejących korzyści, powyżej którego dalsze zwiększanie liczby bodźców nie przynosi istotnej redukcji błędu estymacji?")
 
 doc <- add_h2(doc, "1.4. Struktura pracy")
 doc <- add_bullets(doc, c("Krótki opis zawartości Rozdziałów 2–6 (1 akapit)."))
@@ -266,7 +266,7 @@ doc <- add_h2(doc, "4.3. Porównanie podejścia zagregowanego (MPTinR) i hierarc
 doc <- add_bullets(doc, c(
   "Przy sigma = 0,00: obie metody nieobciążone z nominalnym coverage (~0,95).",
   "Przy sigma = 0,25: spadek coverage w MPTinR (C: 0,894), stabilność w TreeBUGS (0,946–0,958).",
-  "Przy sigma = 0,50: załamanie MPTinR (|Bias_C| = 0,021, śr. coverage C = 0,675, 0/20 komórek spełnia kryteria) vs. stabilność TreeBUGS (|Bias| <= 0,004, coverage ~0,95, niższe RMSE dla C).",
+  "Przy sigma = 0,50: wyraźny spadek pokrycia i wzrost obciążenia w MPTinR (|Bias_C| = 0,021, śr. coverage C = 0,675, 0/20 komórek spełnia kryteria) vs. stabilność TreeBUGS (|Bias| <= 0,004, coverage ~0,95, niższe RMSE dla C).",
   "[Wstaw Ryc. 6: szerokość 95% przedziałów oraz Ryc. 7: coverage MPTinR vs. TreeBUGS.]"
 ))
 
@@ -309,7 +309,7 @@ doc <- add_bullets(doc, c(
 doc <- add_h2(doc, "5.2. Praktyczne rekomendacje projektowe dla badaczy")
 doc <- add_bullets(doc, c(
   "[Wstaw Tabelę 4: minimalne zalecane kombinacje (N, K) wg poziomu sigma i progu precyzji.]",
-  "Przy silnej heterogeniczności (sigma = 0,50): wyłącznie TreeBUGS; N = 30 jest niewystarczające; akceptowalna precyzja od (N = 100, K = 24) lub (N = 60, K = 64); złoty standard (wysoka precyzja): (N = 100, K = 48) lub (N = 150, K = 36).",
+  "Przy silnej heterogeniczności (sigma = 0,50): wyłącznie TreeBUGS; N = 30 jest niewystarczające; akceptowalny poziom błędu od (N = 100, K = 24) lub (N = 60, K = 64); najkorzystniejszy kompromis (wysoka precyzja): (N = 100, K = 48) lub (N = 150, K = 36).",
   "Praktyczna reguła kompromisu między długością badania (K) a wielkością próby (N)."
 ))
 

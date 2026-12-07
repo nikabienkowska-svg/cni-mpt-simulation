@@ -2,7 +2,7 @@
 
 Repozytorium kodu, szablonu pracy i materiałów do pracy licencjackiej:
 
-> **Temat:** *Symulacyjne badanie wpływu liczby prób na osobę oraz wielkości próby na precyzję estymacji parametrów modelu Consequences, Norms, and Generalized Inaction.*
+> **Temat:** *Symulacyjne badanie wpływu liczby bodźców oraz wielkości badanej próby na precyzję estymacji parametrów modelu Consequences, Norms, and Generalized Inaction.*
 
 ## Struktura projektu
 

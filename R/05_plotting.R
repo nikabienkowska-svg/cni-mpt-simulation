@@ -33,8 +33,8 @@ plot_rmse_heatmap <- function(summary_df, sigma_val = NULL, title_suffix = "") {
     labs(
       title = paste0("Błąd estymacji (RMSE) parametrów modelu CNI", title_suffix),
       subtitle = "Porównanie podejścia zagregowanego (MPTinR) i hierarchicznego bayesowskiego (TreeBUGS)",
-      x = "Liczba dylematów na osobę (K)",
-      y = "Wielkość próby (N)"
+      x = "Liczba bodźców (K)",
+      y = "Wielkość badanej próby (N)"
     ) +
     theme_minimal(base_size = 12) +
     theme(
@@ -46,12 +46,15 @@ plot_rmse_heatmap <- function(summary_df, sigma_val = NULL, title_suffix = "") {
 
 #' Wykres porównawczy szerokości 95% przedziałów (CI vs. CrI)
 plot_ci_width_comparison <- function(summary_df) {
+  n_levels     <- sort(unique(summary_df$N_persons))
+  sigma_levels <- sort(unique(summary_df$sigma))
+
   df <- summary_df %>%
     mutate(
       parameter = factor(parameter, levels = c("C", "N", "I")),
-      method = factor(method, levels = c("MPTinR", "TreeBUGS")),
-      sigma_lab = paste0("sigma = ", sigma),
-      N_lab = paste0("N = ", N_persons)
+      method    = factor(method, levels = c("MPTinR", "TreeBUGS")),
+      sigma_lab = factor(sprintf("sigma = %.2f", sigma), levels = sprintf("sigma = %.2f", sigma_levels)),
+      N_lab     = factor(paste0("N = ", N_persons), levels = paste0("N = ", n_levels))
     )
 
   ggplot(df, aes(x = K_dilemmas, y = ci_width_mean, color = method, linetype = method, group = interaction(method, N_persons))) +
@@ -63,12 +66,12 @@ plot_ci_width_comparison <- function(summary_df) {
     scale_linetype_manual(values = c("MPTinR" = "dashed", "TreeBUGS" = "solid"), name = "Metoda") +
     labs(
       title = "Średnia szerokość 95% przedziałów ufności (MPTinR) i wiarygodności (TreeBUGS)",
-      x = "Liczba dylematów na osobę (K)",
+      x = "Liczba bodźców (K)",
       y = "Średnia szerokość 95% przedziału"
     ) +
     theme_minimal(base_size = 11) +
     theme(
-      strip.text = element_text(face = "bold"),
+      strip.text = element_text(face = "bold", size = 9),
       plot.title = element_text(face = "bold"),
       legend.position = "bottom"
     )
@@ -76,12 +79,15 @@ plot_ci_width_comparison <- function(summary_df) {
 
 #' Wykres wskaźnika pokrycia (Coverage) z linią odniesienia 0.95
 plot_coverage_comparison <- function(summary_df) {
+  n_levels     <- sort(unique(summary_df$N_persons))
+  sigma_levels <- sort(unique(summary_df$sigma))
+
   df <- summary_df %>%
     mutate(
       parameter = factor(parameter, levels = c("C", "N", "I")),
-      method = factor(method, levels = c("MPTinR", "TreeBUGS")),
-      sigma_lab = paste0("sigma = ", sigma),
-      N_lab = paste0("N = ", N_persons)
+      method    = factor(method, levels = c("MPTinR", "TreeBUGS")),
+      sigma_lab = factor(sprintf("sigma = %.2f", sigma), levels = sprintf("sigma = %.2f", sigma_levels)),
+      N_lab     = factor(paste0("N = ", N_persons), levels = paste0("N = ", n_levels))
     )
 
   ggplot(df, aes(x = factor(K_dilemmas), y = coverage, fill = method)) +
@@ -93,12 +99,12 @@ plot_coverage_comparison <- function(summary_df) {
     labs(
       title = "Wskaźnik pokrycia (Coverage) 95% przedziałów — MPTinR vs. TreeBUGS",
       subtitle = "Linia przerywana oznacza nominalny poziom pokrycia 95%",
-      x = "Liczba dylematów na osobę (K)",
+      x = "Liczba bodźców (K)",
       y = "Coverage (odsetek pokryć)"
     ) +
     theme_minimal(base_size = 11) +
     theme(
-      strip.text = element_text(face = "bold"),
+      strip.text = element_text(face = "bold", size = 9),
       plot.title = element_text(face = "bold"),
       legend.position = "bottom"
     )
