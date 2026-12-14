@@ -28,8 +28,12 @@ if (length(ckpt_files) == 0) {
 
 cat(sprintf("Scalanie %d plików checkpoint z %s ...\n", length(ckpt_files), in_dir))
 
-raw_results <- bind_rows(lapply(ckpt_files, readRDS)) %>%
-  select(method, sigma, N_persons, K_dilemmas, replication, paired_tb, parameter, true_value,
+raw_results <- bind_rows(lapply(ckpt_files, readRDS))
+if (!("profile" %in% names(raw_results))) {
+  raw_results$profile <- "baseline"
+}
+raw_results <- raw_results %>%
+  select(profile, method, sigma, N_persons, K_dilemmas, replication, paired_tb, parameter, true_value,
          estimate, ci_lower, ci_upper, rhat, n_eff, runtime_sec, status)
 
 summary_metrics <- summarize_simulation_metrics(raw_results)

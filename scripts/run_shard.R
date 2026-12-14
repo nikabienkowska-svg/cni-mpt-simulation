@@ -25,19 +25,26 @@ total_shards   <- as.integer(parse_arg(cli_args, "total-shards", "1"))
 n_reps_tb      <- as.integer(parse_arg(cli_args, "reps-tb", "100"))
 n_reps_mpt     <- as.integer(parse_arg(cli_args, "reps-mpt", "500"))
 max_conditions <- as.integer(parse_arg(cli_args, "max-conditions", "0"))
+profile_name   <- parse_arg(cli_args, "profile", "baseline")
 out_dir        <- parse_arg(cli_args, "out-dir", "results/full/checkpoints")
 
 stopifnot(
   !is.na(shard_id), shard_id >= 1L, shard_id <= total_shards,
   !is.na(n_reps_tb), n_reps_tb >= 1L,
-  !is.na(n_reps_mpt), n_reps_mpt >= n_reps_tb
+  !is.na(n_reps_mpt), n_reps_mpt >= n_reps_tb,
+  profile_name %in% c("baseline", "high_cn")
 )
 
-# 2. SIATKA WARUNKÓW (IDENTYCZNA JAK W run_full_simulation.R) ------------------
-BASE_SEED   <- 202601L
+# 2. SIATKA WARUNKÓW I PROFIL PARAMETRÓW ---------------------------------------
+profile_defs <- list(
+  baseline = list(seed = 202601L, params = c(C = 0.30, N = 0.40, I = 0.50)),
+  high_cn  = list(seed = 202602L, params = c(C = 0.40, N = 0.60, I = 0.50))
+)
+
+BASE_SEED   <- profile_defs[[profile_name]]$seed
 eqn_file    <- "models/cni.eqn"
 cat_order   <- get_mptinr_category_order(eqn_file)
-true_params <- c(C = 0.30, N = 0.40, I = 0.50)
+true_params <- profile_defs[[profile_name]]$params
 
 N_grid     <- c(30, 60, 100, 150)
 K_grid     <- c(16, 24, 36, 48, 64)
@@ -75,8 +82,10 @@ total_cores <- parallel::detectCores(logical = TRUE)
 n_workers <- max(1L, total_cores)
 
 cat(sprintf(
-  "=== SHARD %d/%d ===\nRdzenie: %d | Warunki w tym shardzie: %d | TreeBUGS reps: %d | MPTinR reps: %d\n\n",
-  shard_id, total_shards, n_workers, nrow(my_conditions), n_reps_tb, n_reps_mpt
+  "=== SHARD %d/%d | PROFIL: %s (C=%.2f, N=%.2f, I=%.2f) ===\nRdzenie: %d | Warunki w tym shardzie: %d | TreeBUGS reps: %d | MPTinR reps: %d\n\n",
+  shard_id, total_shards, profile_name,
+  true_params["C"], true_params["N"], true_params["I"],
+  n_workers, nrow(my_conditions), n_reps_tb, n_reps_mpt
 ))
 
 # 3. KLASTER RÓWNOLEGŁY --------------------------------------------------------
@@ -88,7 +97,7 @@ parallel::clusterExport(
   varlist = c(
     "CNI_CATEGORY_ORDER", "cni_category_probs", "generate_cni_data",
     "get_mptinr_category_order", "estimate_cni_mptinr", "estimate_cni_treebugs",
-    "eqn_file", "cat_order", "true_params", "mcmc_cfg", "n_reps_tb"
+    "eqn_file", "cat_order", "true_params", "mcmc_cfg", "n_reps_tb", "profile_name"
   ),
   envir = environment()
 )
@@ -120,6 +129,7 @@ run_single_replication <- function(r, sig, n_p, k_d, rep_seed) {
     cat_order   = cat_order
   ) %>%
     mutate(
+      profile     = profile_name,
       sigma       = sig,
       N_persons   = n_p,
       K_dilemmas  = k_d,
@@ -140,6 +150,7 @@ run_single_replication <- function(r, sig, n_p, k_d, rep_seed) {
       monitor_individual = FALSE
     ) %>%
       mutate(
+        profile     = profile_name,
         sigma       = sig,
         N_persons   = n_p,
         K_dilemmas  = k_d,
