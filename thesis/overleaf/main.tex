@@ -7,9 +7,16 @@
 % ==============================================================================
 \documentclass[12pt,a4paper]{article}
 
-% --- Język polski i kodowanie ---
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+% --- Język polski, kodowanie i czcionka Times z pełnymi polskimi znakami ---
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{tgtermes}
+\else
+  \usepackage{fontspec}
+  \setmainfont{TeX Gyre Termes}
+\fi
 \usepackage[polish]{babel}
 
 % --- Układ strony (marginesy 2,5 cm, interlinia 1,5) ---
@@ -17,13 +24,13 @@
 \usepackage{setspace}
 \onehalfspacing
 
-% --- Czcionka zbliżona do Times New Roman + matematyka ---
-\usepackage{mathptmx}
+% --- Matematyka ---
 \usepackage{amsmath,amssymb}
 
 % --- Tabele, wykresy, podpisy APA 7, linki ---
 \usepackage{booktabs}
 \usepackage{graphicx}
+\graphicspath{{./}{figures/}{thesis_apa7/}{figures/thesis_apa7/}}
 \usepackage[labelsep=newline,labelfont=bf,textfont=it,justification=raggedright,singlelinecheck=false]{caption}
 \addto\captionspolish{%
   \renewcommand{\figurename}{Rycina}%
