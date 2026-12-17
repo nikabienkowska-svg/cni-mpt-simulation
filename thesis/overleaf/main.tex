@@ -1,0 +1,230 @@
+% ==============================================================================
+% CZYSTY SZABLON PRACY LICENCJACKIEJ DO OVERLEAF (LaTeX, język polski, APA 7)
+% Instrukcja:
+%   1. Wklej ten plik jako main.tex w Overleafie.
+%   2. (Opcjonalnie) wgraj plik bibliography/references.bib do Overleafa.
+%   3. Kliknij zielony przycisk "Recompile" — skompiluje się bez błędów!
+% ==============================================================================
+\documentclass[12pt,a4paper]{article}
+
+% --- Język polski i kodowanie ---
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+
+% --- Układ strony (marginesy 2,5 cm, interlinia 1,5) ---
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+
+% --- Czcionka zbliżona do Times New Roman + matematyka ---
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+
+% --- Tabele, wykresy, linki ---
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+% --- Automatyczna bibliografia APA 7 (działa z plikiem references.bib) ---
+% Odkomentuj poniższe 2 linie, gdy wgrasz plik bibliography/references.bib do Overleafa:
+% \usepackage[style=apa,backend=biber]{biblatex}
+% \addbibresource{references.bib}
+
+% ==============================================================================
+\begin{document}
+
+% --- STRONA TYTUŁOWA ---
+\begin{titlepage}
+  \centering
+  {\large [NAZWA UCZELNI] \par}
+  {\normalsize [Nazwa Wydziału / Instytutu] \par}
+  {\normalsize Kierunek: [Nazwa kierunku studiów] \par}
+
+  \vspace{2.8cm}
+
+  {\large \textbf{Weronika Bieńkowska} \par}
+  {\normalsize Nr albumu: [000000] \par}
+
+  \vspace{1.8cm}
+
+  {\Large \textbf{Symulacyjne badanie wpływu liczby bodźców oraz wielkości badanej próby na precyzję estymacji parametrów modelu \textit{Consequences, Norms, and Generalized Inaction}} \par}
+
+  \vspace{2.5cm}
+
+  \begin{flushright}
+    \textbf{Praca licencjacka} \\
+    napisana pod kierunkiem: \\
+    {[Tytuł naukowy, Imię i Nazwisko promotora]}
+  \end{flushright}
+
+  \vfill
+  {[Miasto], 2026 \par}
+\end{titlepage}
+
+% --- STRESZCZENIE (PL / EN) ---
+\section*{Streszczenie}
+\textit{[Uzupełnij na samym końcu, ok. 150--250 słów: cel badania, metoda symulacji Monte Carlo w R (MPTinR i TreeBUGS), główne wyniki dla parametrów $C$, $N$ i $I$ oraz praktyczne rekomendacje projektowe.]}
+
+\vspace{0.4cm}
+\noindent\textbf{Słowa kluczowe:} model CNI, modele drzew przetwarzania wielomianowego (MPT), symulacja Monte Carlo, odzyskiwanie parametrów, MPTinR, TreeBUGS, dylematy moralne.
+
+\vspace{1cm}
+\section*{Abstract}
+\textit{[Complete at the very end, approx. 150--250 words.]}
+
+\vspace{0.4cm}
+\noindent\textbf{Keywords:} CNI model, multinomial processing tree (MPT) models, Monte Carlo simulation, parameter recovery, MPTinR, TreeBUGS, moral dilemmas.
+
+\newpage
+
+% --- AUTOMATYCZNY SPIS TREŚCI ---
+\tableofcontents
+\newpage
+
+% ==============================================================================
+\section{Wstęp}
+
+\subsection{Wprowadzenie do problematyki}
+\textit{[Tutaj wpisz 2--3 akapity o dylematach moralnych i ograniczeniach klasycznego ujęcia utylitaryzmu vs. deontologii na jednej osi (Gawronski i in., 2017).]}
+
+\subsection{Problem badawczy i uzasadnienie podjęcia tematu}
+\textit{[Omów trzy luki w literaturze: (1) rzetelność parametru $I$ (Körner i in., 2020; Gawronski i Ng, 2025), (2) brak rekomendacji dla TreeBUGS vs. MPTinR (Kroneisen i Heck, 2020), (3) kontekst debaty o MPT i CNI vs. CAN (Baron i Goodwin, 2020; Liu i Liao, 2021).]}
+
+\subsection{Cel pracy i pytania badawcze}
+\textbf{Cel główny:} Określenie minimalnej liczby bodźców ($K$) oraz wielkości badanej próby ($N$), przy których estymacja parametrów $C$, $N$ i $I$ w modelu CNI jest obarczona akceptowalnie niskim błędem (tj. prowadzi do oszacowań najbliższych zakładanym wartościom populacyjnym przy zachowaniu nominalnego pokrycia przedziałowego), a następnie sformułowanie praktycznych rekomendacji projektowych dla badaczy.
+
+W pracy postawiono następujące pytania badawcze:
+\begin{enumerate}
+  \item Jak liczba bodźców ($K$) oraz wielkość badanej próby ($N$) wpływają na obciążenie (\textit{bias}), pierwiastek błędu średniokwadratowego (RMSE), szerokość 95\% przedziałów ufności/wiarygodności oraz wskaźnik pokrycia (\textit{coverage}) dla parametrów $C$, $N$ i $I$?
+  \item Czy i w jakim stopniu parametr $I$ (ze względu na swoje położenie w strukturze drzewa, gdzie aktywuje się dopiero przy braku zadziałania mechanizmów $C$ i $N$) wymaga istotnie większej liczby bodźców ($K$) niż parametry $C$ i $N$, aby uzyskać oszacowania obarczone porównywalnie niskim błędem?
+  \item Przy jakich kombinacjach wielkości badanej próby i liczby bodźców $(N, K)$ oraz jakim poziomie zróżnicowania indywidualnego hierarchiczny model bayesowski (\texttt{TreeBUGS}) zapewnia estymację obarczoną mniejszym błędem i lepiej skalibrowanym pokryciem niż klasyczne podejście zagregowane (\texttt{MPTinR})?
+  \item Czy i od jakiego progu liczby bodźców ($K$, np. powyżej 48 dylematów) występuje efekt malejących korzyści, powyżej którego dalsze zwiększanie liczby bodźców nie przynosi istotnej redukcji błędu estymacji?
+\end{enumerate}
+
+\subsection{Struktura pracy}
+\textit{[Krótki opis zawartości kolejnych rozdziałów.]}
+
+\newpage
+
+% ==============================================================================
+\section{Podstawy teoretyczne}
+
+\subsection{Modele drzew przetwarzania wielomianowego (MPT)}
+\textit{[Batchelder i Riefer, 1999; Erdfelder i in., 2009; PDP -- Jacoby, 1991; model Quad -- Conrey i in., 2005.]}
+
+\subsection{Model CNI (\textit{Consequences, Norms, and Generalized Inaction})}
+\textit{[Gawronski i in., 2017; parametry $C$, $N$, $I$; 4 warianty dylematów; debata Baron i Goodwin, 2020; Gawronski i in., 2020; Liu i Liao, 2021.]}
+
+\subsection{Podejście zagregowane a hierarchiczne w estymacji modeli MPT}
+\textit{[MPTinR -- Singmann i Kellen, 2013 vs. TreeBUGS -- Heck i in., 2018; Kroneisen i Heck, 2020.]}
+
+\subsection{Symulacje Monte Carlo i odzyskiwanie parametrów (\textit{parameter recovery})}
+\textit{[Ramy ADEMP -- Morris, White i Crowther, 2019; miary: bias, RMSE, szerokość 95\% przedziałów, coverage.]}
+
+\newpage
+
+% ==============================================================================
+\section{Metodologia badania symulacyjnego}
+
+\subsection{Projekt eksperymentu symulacyjnego}
+% NOTATKI ROBOCZE (niewidoczne w PDF -- wszystko po znaku % jest komentarzem!):
+% - Dwa profile: Profil 1 (bazowy): C=0,30; N=0,40; I=0,50 [(1-C)(1-N)=0,42]
+%                Profil 2 (high_cn): C=0,40; N=0,60; I=0,50 [(1-C)(1-N)=0,24]
+% - Siatka 60 warunków w każdym profilu (łącznie 120):
+%   N = 30, 60, 100, 150; K = 16, 24, 36, 48, 64; sigma = 0,00; 0,25; 0,50 (rho = 0)
+% - Replikacje: 500 MPTinR / 100 sparowanych TreeBUGS -> łącznie 216 000 oszacowań.
+
+\textit{[Tutaj napisz własnymi słowami podrozdział 3.1.]}
+
+\subsection{Procedura generowania danych i estymacji modeli}
+\textit{[Tutaj opisz generowanie danych syntetycznych oraz estymację w MPTinR i TreeBUGS (3 łańcuchy, 4000 iteracji, R-hat < 1,05).]}
+
+\subsection{Wskaźniki oceny jakości estymacji i kryteria decyzyjne}
+% Przykładowe poprawne wzory w LaTeX (gotowe do wykorzystania!):
+% Obciążenie (Bias):
+% \[ \text{Bias} = \frac{1}{R}\sum_{r=1}^{R}(\hat{\theta}_r - \theta_{\text{true}}) \]
+% Pierwiastek błędu średniokwadratowego (RMSE):
+% \[ \text{RMSE} = \sqrt{\frac{1}{R}\sum_{r=1}^{R}(\hat{\theta}_r - \theta_{\text{true}})^2} \]
+
+\textit{[Tutaj opisz 4 metryki oraz dwupoziomowe kryterium akceptowalności (RMSE < 0,04 / < 0,03, |Bias| < 0,01, szerokość < 0,15, Coverage 0,90--0,98).]}
+
+\subsection{Środowisko obliczeniowe i odtwarzalność (\textit{Open Science})}
+\textit{[Tutaj opisz wersję R (4.3.3), pakiety (MPTinR 1.14.1, TreeBUGS 1.5.3), kontrolę ziarna losowości (BASE\_SEED = 202601 i 202602), obliczenia w GitHub Actions oraz link do repozytorium GitHub.]}
+
+\newpage
+
+% ==============================================================================
+\section{Wyniki symulacji}
+
+\subsection{Wpływ wielkości próby i liczby bodźców na jakość estymacji}
+\textit{[Opis wyników głównych + mapy cieplne RMSE.]}
+
+\subsection{Porównanie precyzji estymacji parametrów $C$, $N$ i $I$ (Profil 1 vs. Profil 2)}
+\textit{[Opis różnic między parametrami oraz porównanie profilu bazowego i profilu wysokich wartości $C$ i $N$.]}
+
+\subsection{Porównanie podejścia zagregowanego (\texttt{MPTinR}) i hierarchicznego (\texttt{TreeBUGS})}
+\textit{[Zestawienie przy $\sigma = 0{,}00$, $0{,}25$ i $0{,}50$ -- wykresy pokrycia i szerokości przedziałów.]}
+
+\subsection{Próg opłacalności i efekt malejących korzyści}
+\textit{[Analiza spadku RMSE między $K = 16, 24, 36, 48, 64$ ze wskazaniem progu przy $K = 48$.]}
+
+% Przykład czystej tabeli APA 7 w LaTeX:
+\begin{table}[htbp]
+  \centering
+  \caption{Zbiorcze metryki jakości estymacji w profilu bazowym (średnie po wszystkich $N$ i $K$)}
+  \label{tab:wyniki_bazowe}
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    $\sigma$ & Metoda & Śr. $|\text{Bias}_C|$ & Śr. RMSE ($C$ / $N$ / $I$) & Śr. Coverage ($C$ / $N$ / $I$) \\
+    \midrule
+    0,00 & MPTinR   & 0,001 & 0,020 / 0,028 / 0,024 & 0,948 / 0,951 / 0,951 \\
+    0,00 & TreeBUGS & 0,003 & 0,021 / 0,030 / 0,024 & 0,959 / 0,963 / 0,964 \\
+    0,25 & MPTinR   & 0,006 & 0,023 / 0,032 / 0,027 & 0,894 / 0,924 / 0,916 \\
+    0,25 & TreeBUGS & 0,003 & 0,024 / 0,034 / 0,028 & 0,946 / 0,952 / 0,958 \\
+    0,50 & MPTinR   & 0,021 & 0,035 / 0,037 / 0,033 & 0,675 / 0,862 / 0,840 \\
+    0,50 & TreeBUGS & 0,003 & 0,032 / 0,041 / 0,039 & 0,948 / 0,954 / 0,954 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\newpage
+
+% ==============================================================================
+\section{Dyskusja i rekomendacje projektowe}
+
+\subsection{Interpretacja wyników w świetle literatury}
+\textit{[Odniesienie do Körnera i in., 2020; Gawronskiego i Ng, 2025; Kroneisen i Hecka, 2020; Barona i Goodwina, 2020; Liu i Liao, 2021.]}
+
+\subsection{Praktyczne rekomendacje projektowe dla badaczy}
+\textit{[Tabela zalecanych kombinacji $(N, K)$ dla obu profili i poziomów $\sigma$.]}
+
+\subsection{Ograniczenia badania i kierunki dalszych badań}
+\textit{[Brak modelowania zmęczenia badanych, założenie $\rho = 0$, parametry grupowe vs. indywidualne.]}
+
+\newpage
+
+% ==============================================================================
+\section{Zakończenie}
+\textit{[Syntetyczne odpowiedzi na pytania badawcze 1--4.]}
+
+\newpage
+
+% ==============================================================================
+\section*{Bibliografia}
+\addcontentsline{toc}{section}{Bibliografia}
+% Gdy wgrasz references.bib i odkomentujesz biblatex na górze, zamień poniższą linię na \printbibliography[heading=none]
+\textit{[Tutaj wstaw bibliografię z pliku \texttt{references.bib}.]}
+
+\newpage
+
+\section*{Załączniki}
+\addcontentsline{toc}{section}{Załączniki}
+\subsection*{Załącznik A. Specyfikacja równań modelu CNI (format EQN)}
+\textit{[Zawartość pliku \texttt{models/cni.eqn}.]}
+
+\subsection*{Załącznik B. Repozytorium kodu źródłowego w R}
+Kompletny kod źródłowy oraz wyniki symulacji dostępne są pod adresem:
+\url{https://github.com/nikabienkowska-svg/cni-mpt-simulation}.
+
+\end{document}
