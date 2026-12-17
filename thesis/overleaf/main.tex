@@ -21,9 +21,14 @@
 \usepackage{mathptmx}
 \usepackage{amsmath,amssymb}
 
-% --- Tabele, wykresy, linki ---
+% --- Tabele, wykresy, podpisy APA 7, linki ---
 \usepackage{booktabs}
 \usepackage{graphicx}
+\usepackage[labelsep=newline,labelfont=bf,textfont=it,justification=raggedright,singlelinecheck=false]{caption}
+\addto\captionspolish{%
+  \renewcommand{\figurename}{Rycina}%
+  \renewcommand{\tablename}{Tabela}%
+}
 \usepackage[hidelinks]{hyperref}
 
 % --- Automatyczna bibliografia APA 7 (działa z plikiem references.bib) ---
@@ -158,18 +163,8 @@ W pracy postawiono następujące pytania badawcze:
 \section{Wyniki symulacji}
 
 \subsection{Wpływ wielkości próby i liczby bodźców na jakość estymacji}
-\textit{[Opis wyników głównych + mapy cieplne RMSE.]}
+\textit{[Tutaj opisz wyniki główne (0 błędów na 216 000 oszacowań, zbieżność MCMC 98,94\% w profilu bazowym i 98,0\% w profilu wysokich $C$ i $N$) oraz odwołaj się do Tabeli~\ref{tab:wyniki_bazowe} i Ryciny~\ref{fig:mapa_rmse}.]}
 
-\subsection{Porównanie precyzji estymacji parametrów $C$, $N$ i $I$ (Profil 1 vs. Profil 2)}
-\textit{[Opis różnic między parametrami oraz porównanie profilu bazowego i profilu wysokich wartości $C$ i $N$.]}
-
-\subsection{Porównanie podejścia zagregowanego (\texttt{MPTinR}) i hierarchicznego (\texttt{TreeBUGS})}
-\textit{[Zestawienie przy $\sigma = 0{,}00$, $0{,}25$ i $0{,}50$ -- wykresy pokrycia i szerokości przedziałów.]}
-
-\subsection{Próg opłacalności i efekt malejących korzyści}
-\textit{[Analiza spadku RMSE między $K = 16, 24, 36, 48, 64$ ze wskazaniem progu przy $K = 48$.]}
-
-% Przykład czystej tabeli APA 7 w LaTeX:
 \begin{table}[htbp]
   \centering
   \caption{Zbiorcze metryki jakości estymacji w profilu bazowym (średnie po wszystkich $N$ i $K$)}
@@ -187,6 +182,92 @@ W pracy postawiono następujące pytania badawcze:
     \bottomrule
   \end{tabular}
 \end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Mapa cieplna błędu estymacji (RMSE) parametrów $C$, $N$ i $I$ w układzie liczby bodźców ($K$) i wielkości badanej próby ($N$) przy silnym zróżnicowaniu międzyosobniczym ($\sigma = 0{,}50$)}
+  \label{fig:mapa_rmse}
+  \includegraphics[width=\textwidth]{ryc04_mapa_cieplna_rmse_sigma050.png}
+  \vspace{0.15cm}
+  \begin{flushleft}
+    \footnotesize \textit{Uwaga.} Porównanie podejścia zagregowanego (\texttt{MPTinR}, górny rząd) oraz hierarchicznego bayesowskiego (\texttt{TreeBUGS}, dolny rząd) w profilu bazowym ($C = 0{,}30$; $N = 0{,}40$; $I = 0{,}50$). Jaśniejsze pola odpowiadają niższym wartościom błędu RMSE.
+  \end{flushleft}
+\end{figure}
+
+\subsection{Porównanie precyzji estymacji parametrów $C$, $N$ i $I$ (Profil 1 vs. Profil 2)}
+\textit{[Tutaj opisz różnice między parametrami $C$, $N$ i $I$ (Rycina~\ref{fig:rmse_cni}) oraz porównanie profilu bazowego z profilem wysokich wartości $C$ i $N$ (Rycina~\ref{fig:porownanie_profili} i Rycina~\ref{fig:parametr_I}).]}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Błąd estymacji (RMSE) parametrów $C$, $N$ i $I$ w funkcji liczby bodźców ($K$) oraz wielkości badanej próby ($N$) dla modelu hierarchicznego (\texttt{TreeBUGS}) przy silnym zróżnicowaniu międzyosobniczym ($\sigma = 0{,}50$)}
+  \label{fig:rmse_cni}
+  \includegraphics[width=\textwidth]{ryc02_rmse_parametry_CNI.png}
+  \vspace{0.15cm}
+  \begin{flushleft}
+    \footnotesize \textit{Uwaga.} Wyniki dla profilu bazowego. Pozioma linia przerywana wyznacza przyjęty próg akceptowalnego błędu ($\text{RMSE} = 0{,}04$), a linia kropkowana -- próg wysokiej precyzji ($\text{RMSE} = 0{,}03$).
+  \end{flushleft}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Porównanie średniego błędu estymacji (RMSE) w profilu bazowym oraz w profilu wysokich wartości parametrów $C$ i $N$ dla modelu hierarchicznego (\texttt{TreeBUGS})}
+  \label{fig:porownanie_profili}
+  \includegraphics[width=\textwidth]{ryc06_porownanie_profili_rmse.png}
+  \vspace{0.15cm}
+  \begin{flushleft}
+    \footnotesize \textit{Uwaga.} Mimo identycznej zakładanej wartości parametru bezczynności ($I = 0{,}50$) w obu profilach, zmniejszenie ułamka odpowiedzi docierających do gałęzi $I$ z $(1 - C)(1 - N) = 0{,}42$ (Profil 1) do $0{,}24$ (Profil 2) wiąże się ze wzrostem błędu RMSE parametru $I$ o 29--60\%, przy niemal niezmienionym błędzie dla $C$ i $N$.
+  \end{flushleft}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Błąd estymacji (RMSE) parametru $I$ w funkcji liczby bodźców ($K$) oraz wielkości badanej próby ($N$): porównanie profilu bazowego i profilu wysokich wartości $C$ i $N$ (\texttt{TreeBUGS}, $\sigma = 0{,}50$)}
+  \label{fig:parametr_I}
+  \includegraphics[width=\textwidth]{ryc07_parametr_I_porownanie_profili.png}
+  \vspace{0.15cm}
+  \begin{flushleft}
+    \footnotesize \textit{Uwaga.} Pozioma linia przerywana wyznacza próg akceptowalnego błędu ($\text{RMSE} = 0{,}04$), a linia kropkowana -- próg wysokiej precyzji ($\text{RMSE} = 0{,}03$).
+  \end{flushleft}
+\end{figure}
+
+\subsection{Porównanie podejścia zagregowanego (\texttt{MPTinR}) i hierarchicznego (\texttt{TreeBUGS})}
+\textit{[Tutaj zestaw oba podejścia przy $\sigma = 0{,}00$, $0{,}25$ i $0{,}50$, odwołując się do Ryciny~\ref{fig:coverage} oraz Ryciny~\ref{fig:szerokosc}.]}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Średni wskaźnik pokrycia (\textit{coverage}) 95\% przedziałów ufności (\texttt{MPTinR}) oraz wiarygodności (\texttt{TreeBUGS}) w zależności od poziomu zróżnicowania międzyosobniczego ($\sigma$)}
+  \label{fig:coverage}
+  \includegraphics[width=\textwidth]{ryc01_coverage_wg_sigma.png}
+  \vspace{0.15cm}
+  \begin{flushleft}
+    \footnotesize \textit{Uwaga.} Wartości uśredniono po wszystkich 20 kombinacjach $(N, K)$ w profilu bazowym. Linia przerywana oznacza nominalny poziom pokrycia wynoszący 95\%.
+  \end{flushleft}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Średnia szerokość 95\% przedziałów ufności (\texttt{MPTinR}) i wiarygodności (\texttt{TreeBUGS}) jako funkcja liczby bodźców ($K$) dla wybranych wielkości badanej próby ($N = 60$ i $N = 100$)}
+  \label{fig:szerokosc}
+  \includegraphics[width=\textwidth]{ryc05_szerokosc_przedzialow.png}
+  \vspace{0.15cm}
+  \begin{flushleft}
+    \footnotesize \textit{Uwaga.} Zestawienie próby jednorodnej ($\sigma = 0{,}00$) oraz silnie zróżnicowanej ($\sigma = 0{,}50$) w profilu bazowym. Pozioma linia kropkowana oznacza przyjęty próg szerokości przedziału ($0{,}15$).
+  \end{flushleft}
+\end{figure}
+
+\subsection{Próg opłacalności i efekt malejących korzyści}
+\textit{[Tutaj opisz analizę spadku RMSE między kolejnymi progami $K = 16, 24, 36, 48, 64$ ze wskazaniem progu przy $K = 48$ (Rycina~\ref{fig:malejace_korzysci}).]}
+
+\begin{figure}[htbp]
+  \centering
+  \caption{Efekt malejących korzyści: średni błąd estymacji (RMSE) parametrów $C$, $N$ i $I$ jako funkcja liczby bodźców ($K$) dla modelu hierarchicznego (\texttt{TreeBUGS}, $\sigma = 0{,}50$)}
+  \label{fig:malejace_korzysci}
+  \includegraphics[width=\textwidth]{ryc03_efekt_malejacych_korzysci.png}
+  \vspace{0.15cm}
+  \begin{flushleft}
+    \footnotesize \textit{Uwaga.} Wartości uśredniono po wszystkich poziomach wielkości badanej próby ($N$). W nawiasach podano względną redukcję błędu RMSE względem poprzedniego progu $K$. Zacieniowany obszar ($K > 48$) ilustruje strefę marginalnego przyrostu precyzji.
+  \end{flushleft}
+\end{figure}
 
 \newpage
 
